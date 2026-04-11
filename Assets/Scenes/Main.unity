@@ -1159,7 +1159,7 @@ Light:
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 2
+  m_Intensity: 0.6
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1268,7 +1268,7 @@ GameObject:
   - component: {fileID: 467928336}
   - component: {fileID: 467928337}
   - component: {fileID: 467928338}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1752,7 +1752,7 @@ MonoBehaviour:
   recoilSpeed: 4
   recoilSettle: 0.06
   projectileSpawn: {fileID: 1662258794}
-  projectilePrefab: {fileID: 7099228527111706258, guid: 308845c00cb83584281bc11a291c79d2, type: 3}
+  projectilePrefab: {fileID: 7099228527111706258, guid: f3feb43a632f3134599d15770454e8c8, type: 3}
 --- !u!1 &773798815
 GameObject:
   m_ObjectHideFlags: 0
