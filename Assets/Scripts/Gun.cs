@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using UnityEngine;
+using UnityEngine.ProBuilder;
 
 public class Gun : MonoBehaviour {
 	
@@ -27,12 +29,23 @@ public class Gun : MonoBehaviour {
 	[SerializeField] private float recoilSpeed;
 	[SerializeField] private float recoilSettle;
 	[Space]
+	[SerializeField] private float holsterSpeed;
+	[SerializeField] private Vector3 holsterPositionOffset;
+	[SerializeField] private Vector3 holsterRotationOffset;
+	[Space]
 	[SerializeField] private Transform projectileSpawn;
-	[SerializeField] private Projectile projectilePrefab;
+	[SerializeField] private Projectile projectileFirePrefab;
+	[SerializeField] private Projectile projectileWaterPrefab;
+	[SerializeField] private Projectile projectileGrassPrefab;
+	[SerializeField] private Projectile projectileRockPrefab;
+	[SerializeField] private Projectile projectileElectricPrefab;
+	[SerializeField] private Projectile projectileMetalPrefab;
 
 	private Vector3 basePosition;
+	private Quaternion baseRotation;
 	private Player player;
 	private CharacterController characterController;
+	private Sword sword;
 
 	private Vector2 moveSway;
 	private Vector3 rotateSway;
@@ -46,22 +59,32 @@ public class Gun : MonoBehaviour {
 	private float recoilVelocity;
 	private bool recoilActive;
 
+	private float holsterTimer;
+
+	private GunMode mode;
+
 	private void Awake() {
 		player = GetComponentInParent<Player>();
 		characterController = GetComponentInParent<CharacterController>();
+		sword = transform.parent.GetComponentInChildren<Sword>();
 	}
 
 	private void Start() {
 		basePosition = transform.localPosition;
+		baseRotation = transform.localRotation;
+		mode = GunMode.Fire;
+		player.HUD.UpdateGunMode(mode);
 	}
 
 	private void Update() {
-		Motion();
+		SelectMode();
 		Firing();
+		Motion();
 	}
 
 	private void Motion() {
 		Vector3 position = basePosition;
+		Quaternion rotation = baseRotation;
 
 		Vector3 velocity = player.DesiredVelocity;
 		Vector3 velocityScaled = velocity / player.WalkSpeed;
@@ -133,8 +156,49 @@ public class Gun : MonoBehaviour {
 			recoil = Mathf.SmoothDamp(recoil, 0.0F, ref recoilVelocity, recoilSettle, Mathf.Infinity, Time.deltaTime);
 		}
 		position.z -= recoil;
+
+		if(sword != null && sword.IsSwinging) {
+			if(holsterTimer < 1.0F) {
+				holsterTimer += Time.deltaTime * Mathf.Max(holsterSpeed, Mathf.Epsilon);
+				if(holsterTimer >= 1.0F) {
+					holsterTimer = 1.0F;
+				}
+			}
+			float t = Mathf.SmoothStep(0.0F, 1.0F, holsterTimer);
+			position += holsterPositionOffset * t;
+			rotation *= Quaternion.Euler(holsterRotationOffset * t);
+		} else {
+			if(holsterTimer > 0.0F) {
+				holsterTimer -= Time.deltaTime * Mathf.Max(holsterSpeed, Mathf.Epsilon);
+				if(holsterTimer <= 0.0F) {
+					holsterTimer = 0.0F;
+				}
+			}
+			float t = Mathf.SmoothStep(0.0F, 1.0F, holsterTimer);
+			position += holsterPositionOffset * t;
+			rotation *= Quaternion.Euler(holsterRotationOffset * t);
+		}
 		
 		transform.localPosition = position;
+		transform.localRotation = rotation;
+	}
+
+	private void SelectMode() {
+		if(Input.mouseScrollDelta.y > 0.0F) {
+			int index = (int)(mode - 1);
+			if(index < 0) {
+				index = 5;
+			}
+			mode = (GunMode)index;
+			player.HUD.UpdateGunMode(mode);
+		} else if(Input.mouseScrollDelta.y < 0.0F) {
+			int index = (int)(mode + 1);
+			if(index > 5) {
+				index = 0;
+			}
+			mode = (GunMode)index;
+			player.HUD.UpdateGunMode(mode);
+		}
 	}
 
 	private void Firing() {
@@ -142,6 +206,7 @@ public class Gun : MonoBehaviour {
 			cooldown -= Time.deltaTime;
 			return;
 		}
+		if(holsterTimer > 0.0F) return;
 		if(Input.GetMouseButton(0)) {
 			cooldown = 1.0F / fireRate;
 			Shoot();
@@ -151,7 +216,28 @@ public class Gun : MonoBehaviour {
 	private void Shoot() {
 		recoilActive = true;
 		recoilVelocity = recoilSpeed;
-		Instantiate(projectilePrefab, projectileSpawn.position, projectileSpawn.rotation);
+		Projectile prefab = mode switch {
+			GunMode.Fire => projectileFirePrefab,
+			GunMode.Water => projectileWaterPrefab,
+			GunMode.Grass => projectileGrassPrefab,
+			GunMode.Rock => projectileRockPrefab,
+			GunMode.Electric => projectileElectricPrefab,
+			GunMode.Metal => projectileMetalPrefab
+		};
+		Instantiate(
+			prefab,
+			projectileSpawn.position,
+			Quaternion.FromToRotation(Vector3.forward, (player.AimPoint - projectileSpawn.position).normalized)
+		);
 	}
 
+}
+
+public enum GunMode {
+	Fire,
+	Water,
+	Grass,
+	Rock,
+	Electric,
+	Metal
 }

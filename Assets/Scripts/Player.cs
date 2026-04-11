@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Player : MonoBehaviour {
+    
+    public HUD HUD => hud;
 
     public float WalkSpeed => walkSpeed;
     public Vector3 DesiredVelocity => desiredVelocity;
@@ -9,6 +11,8 @@ public class Player : MonoBehaviour {
     public float BobMoveMultiplier => bobMoveMultiplier;
     public float BobGroundMultiplier => bobGroundMultiplier;
     public float CameraHeightDrift => cameraHeightDrift;
+    
+    public Vector3 AimPoint => aimPoint;
 
     [SerializeField] private float rotateSpeed;
     [SerializeField] private float walkSpeed;
@@ -56,6 +60,8 @@ public class Player : MonoBehaviour {
     private float bobMoveMultiplier;
     private float bobGroundMultiplier;
     private float health;
+
+    private Vector3 aimPoint;
     
     private void Awake() {
         gameManager = FindObjectOfType<GameManager>();
@@ -73,6 +79,18 @@ public class Player : MonoBehaviour {
 
     private void Update() {
         if(gameManager.IsPaused) return;
+
+        if(Physics.Raycast(
+            camera.transform.position,
+            camera.transform.forward,
+            out var hit,
+            1000.0F,
+            LayerMask.GetMask("Default", "Enemy"))
+        ) {
+            aimPoint = hit.point;
+        } else {
+            aimPoint = camera.transform.position + camera.transform.forward * 1000.0F;
+        }
         
         MoveBody();
         RotateBody();
