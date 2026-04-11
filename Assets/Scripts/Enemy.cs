@@ -1,11 +1,14 @@
 using UnityEngine;
 
 public class Enemy : MonoBehaviour {
+
+	public ElementType Element => element;
     
 	[SerializeField] private float maxHealth;
 
 	private float health;
 	private EnemyHealthBar healthBar;
+	private ElementType element;
 
 	private void Awake() {
 		healthBar = GetComponentInChildren<EnemyHealthBar>();
@@ -25,6 +28,10 @@ public class Enemy : MonoBehaviour {
 		} else {
 			healthBar.UpdateHealth(health, maxHealth);
 		}
+	}
+
+	public void SetElement(ElementType element) {
+		this.element = element;
 	}
 
 }

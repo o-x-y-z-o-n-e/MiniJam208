@@ -32,6 +32,7 @@ public class Projectile : MonoBehaviour {
 					hit.point + hit.normal * 0.01F,
 					Quaternion.FromToRotation(impactEffectOrientation, hit.normal)
 				);
+				effect.name = impactEffectPrefab.name;
 			}
 			Destroy(gameObject);
 		}

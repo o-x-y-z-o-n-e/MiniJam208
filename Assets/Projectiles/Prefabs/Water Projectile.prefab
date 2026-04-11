@@ -136,13 +136,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4f965c150f8b36429e1d24474ed3687, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
-  speed: 300
+  speed: 200
   timeout: 5
   gravity: 0
   layerMask:
     serializedVersion: 2
     m_Bits: 129
-  impactEffectPrefab: {fileID: 3709962411664346518, guid: 4e197763b7cbd5f4997d775e2f501a39, type: 3}
+  impactEffectPrefab: {fileID: 4311038955432278030, guid: 02fb7643603d24f468172cb56f87f505, type: 3}
   impactEffectOrientation: {x: 0, y: 0, z: 1}
 --- !u!1 &5470046577039881252
 GameObject:
@@ -160,7 +160,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3252148722962233170
 Transform:
   m_ObjectHideFlags: 0

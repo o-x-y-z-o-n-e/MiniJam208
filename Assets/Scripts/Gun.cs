@@ -40,6 +40,13 @@ public class Gun : MonoBehaviour {
 	[SerializeField] private Projectile projectileRockPrefab;
 	[SerializeField] private Projectile projectileElectricPrefab;
 	[SerializeField] private Projectile projectileMetalPrefab;
+	[Space]
+	[SerializeField] private ParticleSystem muzzleFireEffect;
+	[SerializeField] private ParticleSystem muzzleWaterEffect;
+	[SerializeField] private ParticleSystem muzzleGrassEffect;
+	[SerializeField] private ParticleSystem muzzleRockEffect;
+	[SerializeField] private ParticleSystem muzzleElectricEffect;
+	[SerializeField] private ParticleSystem muzzleMetalEffect;
 
 	private Vector3 basePosition;
 	private Quaternion baseRotation;
@@ -61,7 +68,7 @@ public class Gun : MonoBehaviour {
 
 	private float holsterTimer;
 
-	private GunMode mode;
+	private ElementType mode;
 
 	private void Awake() {
 		player = GetComponentInParent<Player>();
@@ -72,7 +79,7 @@ public class Gun : MonoBehaviour {
 	private void Start() {
 		basePosition = transform.localPosition;
 		baseRotation = transform.localRotation;
-		mode = GunMode.Fire;
+		mode = ElementType.Fire;
 		player.HUD.UpdateGunMode(mode);
 	}
 
@@ -189,14 +196,14 @@ public class Gun : MonoBehaviour {
 			if(index < 0) {
 				index = 5;
 			}
-			mode = (GunMode)index;
+			mode = (ElementType)index;
 			player.HUD.UpdateGunMode(mode);
 		} else if(Input.mouseScrollDelta.y < 0.0F) {
 			int index = (int)(mode + 1);
 			if(index > 5) {
 				index = 0;
 			}
-			mode = (GunMode)index;
+			mode = (ElementType)index;
 			player.HUD.UpdateGunMode(mode);
 		}
 	}
@@ -217,27 +224,28 @@ public class Gun : MonoBehaviour {
 		recoilActive = true;
 		recoilVelocity = recoilSpeed;
 		Projectile prefab = mode switch {
-			GunMode.Fire => projectileFirePrefab,
-			GunMode.Water => projectileWaterPrefab,
-			GunMode.Grass => projectileGrassPrefab,
-			GunMode.Rock => projectileRockPrefab,
-			GunMode.Electric => projectileElectricPrefab,
-			GunMode.Metal => projectileMetalPrefab
+			ElementType.Fire => projectileFirePrefab,
+			ElementType.Water => projectileWaterPrefab,
+			ElementType.Grass => projectileGrassPrefab,
+			ElementType.Rock => projectileRockPrefab,
+			ElementType.Electric => projectileElectricPrefab,
+			ElementType.Metal => projectileMetalPrefab
 		};
-		Instantiate(
+		var projectile = Instantiate(
 			prefab,
 			projectileSpawn.position,
 			Quaternion.FromToRotation(Vector3.forward, (player.AimPoint - projectileSpawn.position).normalized)
 		);
+		projectile.name = prefab.name;
+		ParticleSystem muzzleEffect = mode switch {
+			ElementType.Fire => muzzleFireEffect,
+			ElementType.Water => muzzleWaterEffect,
+			ElementType.Grass => muzzleGrassEffect,
+			ElementType.Rock => muzzleRockEffect,
+			ElementType.Electric => muzzleElectricEffect,
+			ElementType.Metal => muzzleMetalEffect
+		};
+		muzzleEffect?.Play();
 	}
 
-}
-
-public enum GunMode {
-	Fire,
-	Water,
-	Grass,
-	Rock,
-	Electric,
-	Metal
 }

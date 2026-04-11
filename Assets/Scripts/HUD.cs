@@ -13,7 +13,7 @@ public class HUD : MonoBehaviour {
 		healthBarFill.anchorMax = new(percent, 1);
 	}
 
-	public void UpdateGunMode(GunMode mode) {
+	public void UpdateGunMode(ElementType mode) {
 		gunModeLabel.text = mode.ToString();
 	}
 
